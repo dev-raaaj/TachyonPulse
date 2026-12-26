@@ -5,7 +5,7 @@ from fastapi import FastAPI, Query
 from target_app.cpu_workload import run_cpu_workload
 
 from target_app.async_tasks import heartbeat_worker
-
+from target_app.memory_workload import run_memory_workload
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -95,3 +95,21 @@ def cpu_spike(
     )
 ):
     return run_cpu_workload(iterations)
+
+@app.get("/memory")
+def memory_spike(
+    megabytes: int = Query(
+        default=32,
+        ge=1,
+        le=64
+    ),
+    hold_seconds: int = Query(
+        default=3,
+        ge=0,
+        le=10
+    )
+):
+    return run_memory_workload(
+        megabytes=megabytes,
+        hold_seconds=hold_seconds
+    )
