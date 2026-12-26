@@ -1,8 +1,8 @@
 import asyncio
 import time
 from contextlib import asynccontextmanager
-
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
+from target_app.cpu_workload import run_cpu_workload
 
 from target_app.async_tasks import heartbeat_worker
 
@@ -85,3 +85,13 @@ async def blocker():
 @app.get("/workload/status")
 async def workload_status():
     return app.state.metrics
+
+@app.get("/cpu")
+def cpu_spike(
+    iterations: int = Query(
+        default=500_000,
+        ge=10_000,
+        le=2_000_000
+    )
+):
+    return run_cpu_workload(iterations)
